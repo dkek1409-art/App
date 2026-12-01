@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한국세차</title>
-<meta name="theme-color" content="#FEE500">
+<title>차곡</title>
+<meta name="theme-color" content="#1E3A8A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="한국세차">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="차곡">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#FEE500;overflow:hidden}
+  html,body{margin:0;height:100%;background:#0A0F1C;overflow:hidden}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;
        padding:env(safe-area-inset-top) 0 0;box-sizing:border-box}
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-          background:#FEE500;color:#111;font:700 18px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .25s}
-  #splash img{width:112px;height:112px;border-radius:24px}
+          background:#1E3A8A;color:#EEF6F2;font:700 18px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .25s}
+  #splash img{width:160px;height:160px;border-radius:32px}
   #splash.off{opacity:0;pointer-events:none}
   #net{display:none;max-width:280px;text-align:center;font-weight:600;line-height:1.5}
-  #net button{margin-top:12px;font:800 17px inherit;padding:12px 22px;border-radius:12px;border:0;background:#111;color:#fff}
+  #net button{margin-top:12px;font:800 17px inherit;padding:12px 22px;border-radius:12px;border:0;background:#2F55C8;color:#fff}
 </style>
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite">
-  <img src="icon-192.png" alt="">
+  <img src="icon-512.png" alt="차곡">
   <div id="msg">여는 중…</div>
   <div id="net">인터넷 연결이 없습니다.<br>연결을 확인한 뒤 다시 열어 주세요.<br><button type="button" onclick="location.reload()">다시 열기</button></div>
 </div>
-<iframe id="app" title="한국세차"
+<iframe id="app" title="차곡"
   allow="geolocation; camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share"
   referrerpolicy="no-referrer-when-downgrade"></iframe>
 <script>
