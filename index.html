@@ -21,6 +21,8 @@
   #splash img{width:160px;height:160px;border-radius:32px}
   #splash.off{opacity:0;pointer-events:none}
   #net{display:none;max-width:280px;text-align:center;font-weight:600;line-height:1.5}
+  #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:86vw;padding:12px 18px;border-radius:12px;background:#111827;color:#fff;font:600 15px -apple-system,"Noto Sans KR",sans-serif;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+  #toast.on{opacity:1}
   #net button{margin-top:12px;font:800 17px inherit;padding:12px 22px;border-radius:12px;border:0;background:#2F55C8;color:#fff}
 </style>
 </head>
@@ -30,6 +32,7 @@
   <div id="msg">여는 중…</div>
   <div id="net">인터넷 연결이 없습니다.<br>연결을 확인한 뒤 다시 열어 주세요.<br><button type="button" onclick="location.reload()">다시 열기</button></div>
 </div>
+<div id="toast" role="status" aria-live="polite"></div>
 <iframe id="app" title="차곡"
   allow="geolocation; camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share"
   referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -41,6 +44,22 @@
   if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('net').style.display = 'block'; }
   else { f.src = APP + '?app=1'; f.addEventListener('load', function () { setTimeout(off, 300); }); setTimeout(off, 8000); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // 휴대폰 '뒤로' 버튼: 앱 안 화면을 다시 불러오지 않고, 열린 창 닫기 → 체크 탭 → '한 번 더 누르면 닫힘'
+  var armed = 0, wait = null, tt = document.getElementById('toast');
+  function toast(m) { tt.textContent = m; tt.classList.add('on'); clearTimeout(tt._t); tt._t = setTimeout(function () { tt.classList.remove('on'); }, 2000); }
+  function each(w, fn) { try { fn(w); } catch (e) {} try { for (var i = 0; i < w.frames.length; i++) each(w.frames[i], fn); } catch (e) {} }
+  function atRoot() { armed = Date.now(); toast('뒤로 버튼을 한 번 더 누르면 앱이 닫힙니다'); }
+  history.replaceState({ c: 'root' }, ''); history.pushState({ c: 'trap' }, '');
+  addEventListener('popstate', function () {
+    if (armed && Date.now() - armed < 2000) { armed = 0; history.go(-(history.length - 1)); return; }   // 앱 닫기
+    history.pushState({ c: 'trap' }, '');
+    clearTimeout(wait); wait = setTimeout(atRoot, 700);
+    each(f.contentWindow, function (w) { w.postMessage({ chagok: 'back' }, '*'); });
+  });
+  addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.chagok !== 'backed') return;
+    clearTimeout(wait); if (!d.handled) atRoot();
+  });
 </script>
 </body>
 </html>
