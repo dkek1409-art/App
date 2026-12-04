@@ -18,7 +18,10 @@
        padding:env(safe-area-inset-top) 0 0;box-sizing:border-box}
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
           background:#1E3A8A;color:#EEF6F2;font:700 18px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .25s}
-  #splash img{width:160px;height:160px;border-radius:32px}
+  #splash{gap:6px;background:linear-gradient(170deg,#2B4FC4 0%,#1E3A8A 60%,#172E70 100%)}
+  #splash .t1{font-size:19px;font-weight:700;opacity:.88;letter-spacing:-.02em;color:#fff}
+  #splash .t2{font-size:64px;font-weight:900;letter-spacing:-.05em;line-height:1.1;transform:skewX(-8deg);color:#fff}
+  #msg{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));font-size:14px;font-weight:500;opacity:.7}
   #splash.off{opacity:0;pointer-events:none}
   #net{display:none;max-width:280px;text-align:center;font-weight:600;line-height:1.5}
   #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:86vw;padding:12px 18px;border-radius:12px;background:#111827;color:#fff;font:600 15px -apple-system,"Noto Sans KR",sans-serif;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
@@ -28,7 +31,8 @@
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite">
-  <img src="icon-512.png" alt="차곡">
+  <div class="t1">정기관리를 하는 개인사장님을 위한</div>
+  <div class="t2">차곡차곡</div>
   <div id="msg">여는 중…</div>
   <div id="net">인터넷 연결이 없습니다.<br>연결을 확인한 뒤 다시 열어 주세요.<br><button type="button" onclick="location.reload()">다시 열기</button></div>
 </div>
@@ -55,6 +59,12 @@
     history.pushState({ c: 'trap' }, '');
     clearTimeout(wait); wait = setTimeout(atRoot, 700);
     each(f.contentWindow, function (w) { w.postMessage({ chagok: 'back' }, '*'); });
+  });
+  // 자동 로그인: 앱 안쪽 저장소가 지워져도(아이폰) 여기(바깥 화면)에 보관한 로그인으로 다시 들어감
+  addEventListener('message', function (e) {
+    var d = e.data; if (!d || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
+    if (d.chagok === 'tok') { try { d.t ? localStorage.setItem('chagok_tok', d.t) : localStorage.removeItem('chagok_tok'); } catch (x) {} }
+    else if (d.chagok === 'tokreq') { var t = null; try { t = localStorage.getItem('chagok_tok'); } catch (x) {} e.source.postMessage({ chagok: 'tok', t: t }, e.origin); }
   });
   addEventListener('message', function (e) {
     var d = e.data; if (!d || d.chagok !== 'backed') return;
