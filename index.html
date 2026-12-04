@@ -45,8 +45,11 @@
   var APP = 'https://script.google.com/macros/s/AKfycbx0aIYmigahJjM47vyqnSxHsKqOeCaeO_XiiC_tUIbENlvXGSzXBgvxYnwXYUbY4kLQEw/exec';
   var f = document.getElementById('app'), sp = document.getElementById('splash');
   function off() { sp.classList.add('off'); }
+  var t0 = Date.now();
+  function offMin() { setTimeout(off, Math.max(0, 1200 - (Date.now() - t0))); }
   if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('net').style.display = 'block'; }
-  else { f.src = APP + '?app=1'; f.addEventListener('load', function () { setTimeout(off, 300); }); setTimeout(off, 8000); }
+  // 시작 화면: 앱이 '준비됨'을 알려 오면 닫음 (최소 1.2초는 보여 줌). 예전 앱이면 불러온 뒤 3초, 늦어도 10초
+  else { f.src = APP + '?app=1'; f.addEventListener('load', function () { setTimeout(off, 3000); }); setTimeout(off, 10000); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   // 휴대폰 '뒤로' 버튼: 앱 안 화면을 다시 불러오지 않고, 열린 창 닫기 → 체크 탭 → '한 번 더 누르면 닫힘'
   var armed = 0, wait = null, tt = document.getElementById('toast');
@@ -63,6 +66,7 @@
   // 자동 로그인: 앱 안쪽 저장소가 지워져도(아이폰) 여기(바깥 화면)에 보관한 로그인으로 다시 들어감
   addEventListener('message', function (e) {
     var d = e.data; if (!d || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
+    if (d.chagok === 'ready') { offMin(); return; }
     if (d.chagok === 'tok') { try { d.t ? localStorage.setItem('chagok_tok', d.t) : localStorage.removeItem('chagok_tok'); } catch (x) {} }
     else if (d.chagok === 'tokreq') { var t = null; try { t = localStorage.getItem('chagok_tok'); } catch (x) {} e.source.postMessage({ chagok: 'tok', t: t }, e.origin); }
   });
