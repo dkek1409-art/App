@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>차곡</title>
+<title>차곡차곡</title>
 <meta name="theme-color" content="#1E3A8A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="차곡">
+<meta name="apple-mobile-web-app-title" content="차곡차곡">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   html,body{margin:0;height:100%;background:#0A0F1C;overflow:hidden}
-  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0A0F1C;
        padding:env(safe-area-inset-top) 0 0;box-sizing:border-box}
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
           background:#1E3A8A;color:#EEF6F2;font:700 18px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .25s}
@@ -49,7 +49,7 @@
   function offMin() { setTimeout(off, Math.max(0, 1200 - (Date.now() - t0))); }
   if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('net').style.display = 'block'; }
   // 시작 화면: 앱이 '준비됨'을 알려 오면 닫음 (최소 1.2초는 보여 줌). 예전 앱이면 불러온 뒤 3초, 늦어도 10초
-  else { f.src = APP + '?app=1'; f.addEventListener('load', function () { setTimeout(off, 3000); }); setTimeout(off, 10000); }
+  else { f.src = APP + '?app=1'; setTimeout(off, 12000); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   // 휴대폰 '뒤로' 버튼: 앱 안 화면을 다시 불러오지 않고, 열린 창 닫기 → 체크 탭 → '한 번 더 누르면 닫힘'
   var armed = 0, wait = null, tt = document.getElementById('toast');
@@ -67,6 +67,8 @@
   addEventListener('message', function (e) {
     var d = e.data; if (!d || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
     if (d.chagok === 'ready') { offMin(); return; }
+    // 앱 안에서 누른 전화·문자 → 여기서 바로 전화앱·문자앱으로
+    if (d.chagok === 'open' && /^(tel|sms):/.test(String(d.url || ''))) { try { e.source.postMessage({ chagok: 'opened' }, e.origin); } catch (x) {} location.href = d.url; return; }
     if (d.chagok === 'tok') { try { d.t ? localStorage.setItem('chagok_tok', d.t) : localStorage.removeItem('chagok_tok'); } catch (x) {} }
     else if (d.chagok === 'tokreq') { var t = null; try { t = localStorage.getItem('chagok_tok'); } catch (x) {} e.source.postMessage({ chagok: 'tok', t: t }, e.origin); }
   });
