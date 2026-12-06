@@ -1,5 +1,5 @@
 // 한국세차 앱 껍데기: 시작 화면만 기기에 보관 (고객 정보·전화번호는 보관하지 않음)
-const C = 'chagok-shell-v9';
+const C = 'chagok-shell-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });

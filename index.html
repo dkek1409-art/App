@@ -13,8 +13,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#0A0F1C;overflow:hidden}
-  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0A0F1C;
+  html,body{margin:0;height:100%;background:#1E3A8A linear-gradient(170deg,#2B4FC4 0%,#1E3A8A 60%,#172E70 100%);overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;visibility:hidden;
        padding:env(safe-area-inset-top) 0 0;box-sizing:border-box}
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
           background:#1E3A8A;color:#EEF6F2;font:700 18px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .25s}
@@ -44,7 +44,7 @@
   // 실제 앱 주소 (구글 앱스 스크립트 웹앱). 바꾸면 이 줄만 고치면 됨
   var APP = 'https://script.google.com/macros/s/AKfycbx0aIYmigahJjM47vyqnSxHsKqOeCaeO_XiiC_tUIbENlvXGSzXBgvxYnwXYUbY4kLQEw/exec';
   var f = document.getElementById('app'), sp = document.getElementById('splash');
-  function off() { sp.classList.add('off'); }
+  function off() { f.style.visibility = 'visible'; sp.classList.add('off'); }
   var t0 = Date.now();
   function offMin() { setTimeout(off, Math.max(0, 1200 - (Date.now() - t0))); }
   if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('net').style.display = 'block'; }
