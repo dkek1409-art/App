@@ -44,7 +44,7 @@
   <div id="net">인터넷 연결이 없습니다.<br>연결을 확인한 뒤 다시 열어 주세요.<br><button type="button" onclick="location.reload()">다시 열기</button></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="pushsh" role="dialog" aria-modal="true"><div class="bx"><b>🔔 이 휴대폰에서 알림 받기</b><p>직원이 오늘 일정을 끝내면<br>이 휴대폰에 바로 알림이 뜹니다.</p><button type="button" class="ok" id="push-ok">알림 켜기</button><button type="button" class="no" id="push-no">나중에</button></div></div>
+<div id="pushsh" role="dialog" aria-modal="true"><div class="bx"><b>🔔 완료 알림 받기</b><p>직원이 오늘 일정을 끝내면<br>이 휴대폰에 바로 알림이 뜹니다.<br><small>누르면 시험 알림이 한 번 옵니다</small></p><button type="button" class="ok" id="push-ok">알림 받기</button><button type="button" class="no" id="push-no">나중에</button></div></div>
 <iframe id="app" title="차곡"
   allow="geolocation; camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share"
   referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -105,13 +105,31 @@
       .catch(function (err) { pushReply({ ok: false, err: String(err && err.message || err) }); });
   }
   document.getElementById('push-ok').onclick = pushDo;
-  document.getElementById('push-no').onclick = function () { pushReply({ ok: false, err: '취소했습니다' }); };
+  document.getElementById('push-no').onclick = function () { if (pushReq && pushReq.offer) { try { localStorage.setItem('chagok_push_later', String(Date.now())); } catch (x) {} } pushReply({ ok: false, err: '취소했습니다', later: 1 }); };
   addEventListener('message', function (e) {
-    var d = e.data; if (!d || d.chagok !== 'pushsub' || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
-    pushReq = { src: e.source, origin: e.origin, pub: String(d.pub || ''), key: String(d.key || '') };
+    var d = e.data; if (!d || (d.chagok !== 'pushsub' && d.chagok !== 'pushoffer') || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
+    var offer = d.chagok === 'pushoffer';
+    if (offer && pushReq) return;
+    pushReq = { src: e.source, origin: e.origin, pub: String(d.pub || ''), key: String(d.key || ''), offer: offer };
     try { e.source.postMessage({ chagok: 'pushack' }, e.origin); } catch (x) {}
     var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (offer) {
+      var quiet = function () { pushReq = null; };
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || Notification.permission === 'denied') return quiet();
+      var later = 0; try { later = +localStorage.getItem('chagok_push_later') || 0; } catch (x) {}
+      navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+        if (!pushReq) return;
+        var k = sub && sub.options && sub.options.applicationServerKey;
+        if (sub && k && new Uint8Array(k).join() === b64k(pushReq.pub).join() && Notification.permission === 'granted') {
+          return caches.open('chagok-push').then(function (c) { return c.put('./push-cfg', new Response(JSON.stringify({ key: pushReq.key, app: APP }))); }).then(function () { pushReply({ ok: true, endpoint: sub.endpoint, already: 1 }); });
+        }
+        if (Notification.permission === 'granted') return pushDo();
+        if (Date.now() - later < 3 * 864e5) return quiet();
+        psh.classList.add('on');
+      }).catch(quiet);
+      return;
+    }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
       return pushReply({ ok: false, err: ios && !standalone ? '아이폰은 사파리에서 \'홈 화면에 추가\'한 차곡차곡 아이콘으로 열어야 알림을 받을 수 있습니다 (iOS 16.4 이상).' : '이 휴대폰(브라우저)은 앱 알림을 지원하지 않습니다. 크롬이나 삼성 인터넷으로 열어 주세요.' });
     if (Notification.permission === 'denied') return pushReply({ ok: false, err: '알림이 막혀 있습니다. 휴대폰 설정 → 알림(또는 사이트 설정)에서 차곡차곡 알림을 허용해 주세요.' });
