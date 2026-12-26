@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="차곡차곡">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="chagok-green-192.png">
+<link rel="apple-touch-icon" href="chagok-green-180.png">
 <style>
   html,body{margin:0;height:100%;background:#1F5135 linear-gradient(170deg,#2C6E4A 0%,#1F5135 60%,#163A26 100%);overflow:hidden}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;visibility:hidden;
@@ -44,7 +44,7 @@
   <div id="net">인터넷 연결이 없습니다.<br>연결을 확인한 뒤 다시 열어 주세요.<br><button type="button" onclick="location.reload()">다시 열기</button></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="pushsh" role="dialog" aria-modal="true"><div class="bx"><b>🔔 완료 알림 받기</b><p>직원이 오늘 일정을 끝내면<br>이 휴대폰에 바로 알림이 뜹니다.<br><small>누르면 시험 알림이 한 번 옵니다</small></p><button type="button" class="ok" id="push-ok">알림 받기</button><button type="button" class="no" id="push-no">나중에</button></div></div>
+<div id="pushsh" role="dialog" aria-modal="true"><div class="bx"><b id="push-t">🔔 완료 알림 받기</b><p><span id="push-d">직원이 오늘 일정을 끝내면</span><br>이 휴대폰에 바로 알림이 뜹니다.<br><small>누르면 시험 알림이 한 번 옵니다</small></p><button type="button" class="ok" id="push-ok">알림 받기</button><button type="button" class="no" id="push-no">나중에</button></div></div>
 <iframe id="app" title="차곡"
   allow="geolocation; camera; microphone; clipboard-read; clipboard-write; fullscreen; web-share"
   referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -84,6 +84,16 @@
     var d = e.data; if (!d || d.chagok !== 'backed') return;
     clearTimeout(wait); if (!d.handled) atRoot();
   });
+  // 앱을 열거나 다시 보면: 남은 알림과 아이콘의 빨간 숫자 지우기
+  function clearNoti() {
+    if (document.visibilityState !== 'visible') return;
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); } catch (x) {}
+    try { navigator.serviceWorker.ready.then(function (r) { return r.getNotifications(); }).then(function (L) { L.forEach(function (n) { n.close(); }); }).catch(function () {}); } catch (x) {}
+  }
+  function refreshApp() { try { each(f.contentWindow, function (w) { w.postMessage({ chagok: 'refresh' }, '*'); }); } catch (x) {} }
+  clearNoti();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { clearNoti(); refreshApp(); } });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.chagok === 'refresh') refreshApp(); });
   // 앱 알림: 앱 안의 '이 휴대폰에서 알림 받기' → 여기(바깥 화면)에서 휴대폰 알림 권한을 받고 등록
   var pushReq = null, psh = document.getElementById('pushsh');
   function b64k(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
@@ -109,6 +119,8 @@
   addEventListener('message', function (e) {
     var d = e.data; if (!d || (d.chagok !== 'pushsub' && d.chagok !== 'pushoffer') || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
     var offer = d.chagok === 'pushoffer';
+    document.getElementById('push-t').textContent = d.staff ? '🔔 일정 알림 받기' : '🔔 완료 알림 받기';
+    document.getElementById('push-d').textContent = d.staff ? '내부 요청이나 오늘 추가된 차량이 있으면' : '직원이 오늘 일정을 끝내면';
     if (offer && pushReq) return;
     pushReq = { src: e.source, origin: e.origin, pub: String(d.pub || ''), key: String(d.key || ''), offer: offer };
     try { e.source.postMessage({ chagok: 'pushack' }, e.origin); } catch (x) {}
