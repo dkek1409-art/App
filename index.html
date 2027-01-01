@@ -13,8 +13,8 @@
 <link rel="icon" href="chagok-dark-192.png">
 <link rel="apple-touch-icon" href="chagok-dark-180.png">
 <style>
-  html,body{margin:0;height:100%;background:#1E3029 linear-gradient(170deg,#35604C 0%,#1E3029 55%,#121E18 100%);overflow:hidden}
-  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;visibility:hidden;
+  html,body{margin:0;height:100%;background:#1E3029;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#1E3029;visibility:hidden;
        padding:env(safe-area-inset-top) 0 0;box-sizing:border-box}
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
           background:#1E3029;color:#FAF6EC;font:700 18px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;transition:opacity .25s}
@@ -54,6 +54,22 @@
   var f = document.getElementById('app'), sp = document.getElementById('splash');
   function off() { f.style.visibility = 'visible'; sp.classList.add('off'); }
   var t0 = Date.now();
+  // 아이폰: 입력칸을 누를 때 화면이 저절로 커지는 것 막기 (안드로이드는 손가락 확대를 그대로 둠)
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (IOS) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
+  // 아이폰 홈 화면 앱: 화면 맨 아래에 앱이 못 쓰는 띠(상태줄 높이)가 생기는지
+  function strip() { return !!(IOS && navigator.standalone && innerHeight > innerWidth && screen.height - innerHeight >= 20); }
+  addEventListener('message', function (e) {
+    var d = e.data; if (!d || !/\.googleusercontent\.com$/.test(e.origin)) return;
+    if (d.chagok === 'envreq') { try { e.source.postMessage({ chagok: 'env', strip: strip() }, e.origin); } catch (x) {} }
+    // 위 상태줄과 아래 띠를 앱 바탕색과 같게. 밝은 화면이면 상태줄 글자(흰색)가 보이게 위쪽은 진한 색 그대로
+    var m = d.chagok === 'bg' && /^rgb\((\d+), ?(\d+), ?(\d+)\)$/.exec(d.c);
+    if (m) {
+      var dark = +m[1] * .3 + +m[2] * .59 + +m[3] * .11 < 110, top = dark ? d.c : '#1E3029';
+      document.documentElement.style.background = document.body.style.background = d.c;
+      f.style.background = top; document.querySelector('meta[name=theme-color]').content = top;
+    }
+  });
   // 아이콘을 길게 눌러 나오는 바로가기: 열 화면
   var GO = (location.search.match(/[?&]go=(check|req|car|pay)\b/) || [])[1] || '';
   function offMin() { setTimeout(off, Math.max(0, 1200 - (Date.now() - t0))); }
