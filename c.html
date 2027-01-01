@@ -36,6 +36,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .ld{margin:auto;width:40px;height:40px;border-radius:50%;border:4px solid var(--in);border-top-color:var(--g);animation:r .9s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}.ld{animation-duration:2.5s!important}}
 @media(max-width:340px){main{padding-left:14px;padding-right:14px}h1{font-size:24px}.cd{gap:10px;padding:15px 13px}}
+.sv{margin:26px 0 8px;text-align:left}.sv h2{font-size:21px;margin:0 0 10px}.sr{display:flex;align-items:center;gap:12px;padding:15px 0;border-top:1px solid rgba(127,140,132,.4)}.sr span{flex:1;min-width:0}.sr b{display:block;font-size:19px;overflow-wrap:anywhere}.sr small{display:block;font-size:16px;line-height:1.45;opacity:.85}.sr em{display:block;font-style:normal;font-size:16px;font-weight:700;margin-top:2px}.sr a{flex:none;display:flex;align-items:center;min-height:50px;padding:0 18px;border-radius:15px;border:1.5px solid currentColor;color:inherit;font-size:17px;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@ function off(r){S=null;M.innerHTML='<div class="co">'+E(r.name||'')+'</div><h1>'
 function show(r){S=r;CO={name:r.name,tel:r.tel};S.at=Date.now();document.title=CO.name+' · 오늘 세차 안내';draw();}
 function draw(){clearTimeout(tm);var s=S,car=E(s.car)+' '+E(s.no),h='<div class="co">'+E(s.name)+' · '+dt(s.date)+'</div>',d=busy?' disabled':'';
  if(!s.due)h+='<h1>오늘은 '+car+'<br>세차하는 날이 아니에요</h1><p class="tip">'+(s.next?'다음 세차는 <b>'+dt(s.next)+'</b>이에요.':'다음 일정은 전화로 물어봐 주세요.')+'</p>';
- else if(s.done)h+='<h1>'+car+'<br>오늘 세차를 마쳤어요</h1><p class="tip">맡겨 주셔서 감사합니다.</p>';
+ else if(s.done)h+='<h1>'+car+'<br>오늘 세차를 마쳤어요</h1><p class="tip">맡겨 주셔서 감사합니다.</p>'+svc(s);
  else if(s.pass==='확인')h+='<h1>'+car+'<br>오늘은 패스했어요</h1><p class="tip">바꾸시려면 전화해 주세요.</p>';
  else{h+='<h1>오늘 '+car+'<br>세차하는 날이에요</h1>';
   var u=s.undo?s.undo-(Date.now()-s.at)/1000:0;
@@ -89,6 +90,8 @@ function draw(){clearTimeout(tm);var s=S,car=E(s.car)+' '+E(s.no),h='<div class=
  h+='<div class="msg'+(good?' ok':'')+'" role="status">'+E(note)+'</div>';
  if(s.cars&&s.cars.length)h+='<div class="tip">함께 등록된 차</div><div class="sib">'+s.cars.map(function(c,i){return '<button type="button" data-c="'+i+'">'+E(c.n)+'</button>';}).join('')+'</div>';
  M.innerHTML=h+ft(1);}
+/* 세차를 마친 뒤 보이는 추가 서비스 (설정에서 켠 것만) */
+function svc(s){var L=s.svc||[];if(!L.length)return'';var t=String(s.tel||'').replace(/[^\d]/g,''),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);return '<div class="sv"><h2>이런 서비스도 있어요</h2>'+L.map(function(x){return '<div class="sr"><span><b>'+E(x.n)+'</b>'+(x.d?'<small>'+E(x.d)+'</small>':'')+(x.p?'<em>'+E(x.p)+'</em>':'')+'</span>'+(t?'<a href="sms:'+t+(ios?'&':'?')+'body='+encodeURIComponent(s.car+' '+s.no+' '+x.n+' 문의드립니다.')+'">문의하기</a>':'')+'</div>';}).join('')+'</div>';}
 function send(o,k,say){if(busy)return Promise.resolve();busy=k;note='';want=o.v;ok();tick(draw);draw();o.t=T;o.d=S.date;return api(o).then(function(r){busy=0;clearTimeout(st);slow=0;if(r.out){ls('');T='';return login();}if(r.off)return off(r);if(r.net||!r.name||!r.date){draw();fail(r.msg||'잠시 문제가 생겼습니다.',function(){send(o,k,say).then(function(x){if(x&&k==='photo'&&S.ph>TH.length){TH.push(o.img);draw();read();}});});return;}var y=r.ok,m=r.msg;note=y?say:'';good=1;r.ok=true;show(r);if(!y)fail(m);return r;});}
 /* ── 아래에서 올라오는 창 ── */
 function sheet(t,p,B,inp){var b=document.activeElement,o=document.createElement('div');o.className='ov';o.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-label="'+E(t)+'"><h2>'+E(t)+'</h2>'+(p?'<p>'+E(p)+'</p>':'')+(inp!=null?'<input id="si" maxlength="40" autocomplete="off" aria-label="'+E(t)+'" placeholder="예: 지하 2층 B23" value="'+E(inp)+'">':'')+B.map(function(x,i){return '<button type="button" class="go'+(x[2]?' s':'')+'" data-i="'+i+'">'+E(x[0])+'</button>';}).join('')+'</div>';document.body.appendChild(o);(o.querySelector('input')||o.querySelector('button')).focus();
