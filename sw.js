@@ -1,6 +1,6 @@
 // 한국세차 앱 껍데기: 시작 화면만 기기에 보관 (고객 정보·전화번호는 보관하지 않음)
-const C = 'chagok-shell-v15';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './chagok-green-192.png', './badge-96.png', './chagok-green-512.png', './chagok-green-180.png'];
+const C = 'chagok-shell-v16';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './chagok-dark-192.png', './badge-96.png', './chagok-dark-512.png', './chagok-dark-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== 'chagok-push').map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
@@ -32,7 +32,7 @@ self.addEventListener('push', e => {
     } catch (x) {}
     if (!L.length) L = [{ title: '차곡차곡', body: '새 알림이 있습니다. 눌러서 앱을 열어 주세요.', at: Date.now() }];
     // icon: 알림창 안의 큰 그림(색 있음), badge: 맨 위 상태줄의 작은 그림(안드로이드가 흰색 한 가지로만 그림)
-    for (const m of L) await self.registration.showNotification(m.title || '차곡차곡', { body: m.body, icon: './chagok-green-192.png', badge: './badge-96.png', tag: 'chagok-' + (m.at || Date.now()), renotify: true, data: { url: './' } });
+    for (const m of L) await self.registration.showNotification(m.title || '차곡차곡', { body: m.body, icon: './chagok-dark-192.png', badge: './badge-96.png', tag: 'chagok-' + (m.at || Date.now()), renotify: true, data: { url: './' } });
     await tell();
   })());
 });
