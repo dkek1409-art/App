@@ -54,6 +54,8 @@
   var f = document.getElementById('app'), sp = document.getElementById('splash');
   function off() { f.style.visibility = 'visible'; sp.classList.add('off'); }
   var t0 = Date.now();
+  // 아이콘을 길게 눌러 나오는 바로가기: 열 화면
+  var GO = (location.search.match(/[?&]go=(check|req|car|pay)\b/) || [])[1] || '';
   function offMin() { setTimeout(off, Math.max(0, 1200 - (Date.now() - t0))); }
   if (!navigator.onLine) { document.getElementById('msg').style.display = 'none'; document.getElementById('net').style.display = 'block'; }
   // 시작 화면: 앱이 '준비됨'을 알려 오면 닫음 (최소 1.2초는 보여 줌). 예전 앱이면 불러온 뒤 3초, 늦어도 10초
@@ -74,7 +76,13 @@
   // 자동 로그인: 앱 안쪽 저장소가 지워져도(아이폰) 여기(바깥 화면)에 보관한 로그인으로 다시 들어감
   addEventListener('message', function (e) {
     var d = e.data; if (!d || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
-    if (d.chagok === 'ready') { offMin(); return; }
+    if (d.chagok === 'ready') { offMin(); if (GO) { try { e.source.postMessage({ chagok: 'go', t: GO }, e.origin); } catch (x) {} GO = ''; } return; }
+    // 직원에게 앱 보내기: 휴대폰의 공유 창 열기 (이 앱의 주소만)
+    if (d.chagok === 'share') {
+      var rep = function (o) { try { e.source.postMessage({ chagok: 'shared', r: o }, e.origin); } catch (x) {} }, base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+      if (!navigator.share || String(d.url || '').indexOf(base) !== 0) return rep('no');
+      rep('open'); navigator.share({ title: String(d.title || '').slice(0, 60), text: String(d.text || '').slice(0, 400), url: d.url }).then(function () {}, function (x) { if (!x || x.name !== 'AbortError') rep('no'); }); return;
+    }
     // 앱 안에서 누른 전화·문자 → 여기서 바로 전화앱·문자앱으로
     if (d.chagok === 'open' && /^(tel|sms):/.test(String(d.url || ''))) { try { e.source.postMessage({ chagok: 'opened' }, e.origin); } catch (x) {} location.href = d.url; return; }
     if (d.chagok === 'tok') { try { d.t ? localStorage.setItem('chagok_tok', d.t) : localStorage.removeItem('chagok_tok'); } catch (x) {} }

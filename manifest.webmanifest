@@ -10,8 +10,73 @@
   "background_color": "#1E3029",
   "theme_color": "#1E3029",
   "icons": [
-    { "src": "chagok-dark-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "chagok-dark-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "chagok-dark-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "chagok-dark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "chagok-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "chagok-dark-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘 체크",
+      "short_name": "오늘 체크",
+      "url": "./?go=check",
+      "icons": [
+        {
+          "src": "sc-check.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "고객 요청",
+      "short_name": "고객 요청",
+      "url": "./?go=req",
+      "icons": [
+        {
+          "src": "sc-req.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "차량 관리",
+      "short_name": "차량 관리",
+      "url": "./?go=car",
+      "icons": [
+        {
+          "src": "sc-car.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "정산",
+      "short_name": "정산",
+      "url": "./?go=pay",
+      "icons": [
+        {
+          "src": "sc-pay.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
